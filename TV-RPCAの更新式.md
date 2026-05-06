@@ -262,10 +262,10 @@ ADMMの更新ステップを見ると、その意味がより鮮明になりま�
 
 TV-RPCA の典型的な目的関数はだいたい
 
-[
+$$
 \min_{L,S}\ |L|_* + \lambda|S|_1 + \gamma,TV(L)
 \quad \text{s.t.}\quad M=L+S
-]
+$$
 
 です。
 このとき、**核ノルム (|L|_*)** は `L_tilde` に後から SVT をかければよい、というものではありません。
@@ -322,13 +322,13 @@ ADMM では普通、
 
 補助変数 `J` を追加してください。
 
-[
+$$
 \min_{L,S,J,G}\ |J|_* + \lambda|S|_1 + \gamma|G|_1
-]
+$$
 s.t.
-[
+$$
 M=L+S,\quad J=L,\quad G=\nabla L
-]
+$$
 
 この形なら、
 
@@ -350,12 +350,12 @@ M=L+S,\quad J=L,\quad G=\nabla L
 
 補助変数 `J` を入れるなら、`L` 更新は概念的にこうなります。
 
-[
+$$
 (2I + \nabla^T\nabla)L
 ======================
 
 (M-S+U_1) + (J-U_3) + \nabla^T(G-U_2)
-]
+$$
 
 ここで `U1, U2, U3` は scaled dual です。
 この形なら、`J` に SVT をかける場所がちゃんとあります。
@@ -381,11 +381,11 @@ M=L+S,\quad J=L,\quad G=\nabla L
 
 # 1. 元の最適化問題
 
-[
+$$
 \min_{L,S};
 |L|_* + \lambda |S|_1 + \gamma |\nabla L|_1
 \quad \text{s.t.}\quad M = L + S
-]
+$$
 
 ---
 
@@ -400,13 +400,13 @@ M=L+S,\quad J=L,\quad G=\nabla L
 
 制約：
 
-[
+$$
 \begin{cases}
 M = L + S \
 J = L \
 G = \nabla L
 \end{cases}
-]
+$$
 
 ---
 
@@ -414,19 +414,19 @@ G = \nabla L
 
 コードは**scaled ADMM**なので、ラグランジュ関数は次になります：
 
-[
+$$
 \mathcal{L}_\rho(L,S,J,G,U)
 ===========================
 
 |J|_* + \lambda |S|_1 + \gamma |G|_1
-]
+$$
 
-[
+$$
 
 * \frac{\rho}{2} |M - L - S + U_1|_F^2
 * \frac{\rho}{2} |L - J + U_2|_F^2
 * \frac{\rho}{2} |\nabla L - G + U_3|_F^2
-  ]
+  $$
 
 ---
 
@@ -434,9 +434,9 @@ G = \nabla L
 
 ## (A) 低ランク項
 
-[
+$$
 |J|_*
-]
+$$
 
 ```python
 J_mat = svt(L_mat + U2, 1.0 / rho)
@@ -448,9 +448,9 @@ J_mat = svt(L_mat + U2, 1.0 / rho)
 
 ## (B) スパース項
 
-[
+$$
 \lambda |S|_1
-]
+$$
 
 ```python
 S = soft_thresholding(M - L + U1, lambd / rho)
@@ -460,12 +460,12 @@ S = soft_thresholding(M - L + U1, lambd / rho)
 
 ## (C) TV項（3D）
 
-[
+$$
 \gamma |G|_1
 ============
 
 \gamma \sum (|G_x| + |G_y| + |G_z|)
-]
+$$
 
 ```python
 Gx = soft(gx + U3x, gamma/rho)
@@ -477,9 +477,9 @@ Gz = soft(gz + U3z, gamma/rho)
 
 ## (D) 制約1：M = L + S
 
-[
+$$
 \frac{\rho}{2} |M - L - S + U_1|^2
-]
+$$
 
 ```python
 r1 = M - L - S
@@ -490,9 +490,9 @@ U1 += r1
 
 ## (E) 制約2：J = L
 
-[
+$$
 \frac{\rho}{2} |L - J + U_2|^2
-]
+$$
 
 ```python
 r2 = L - J
@@ -503,9 +503,9 @@ U2 += r2
 
 ## (F) 制約3：G = ∇L
 
-[
+$$
 \frac{\rho}{2} |\nabla L - G + U_3|^2
-]
+$$
 
 ```python
 gx, gy, gz = gradient_3d(L)
@@ -525,13 +525,13 @@ U3z += r3z
 
 L更新は：
 
-[
+$$
 \min_L
 \frac{\rho}{2}|M - L - S + U_1|^2
 
 * \frac{\rho}{2}|L - J + U_2|^2
 * \frac{\rho}{2}|\nabla L - G + U_3|^2
-  ]
+  $$
 
 👉 上のラグランジュ関数から
 **Lに関係する部分だけ抜き出したもの**
@@ -540,7 +540,7 @@ L更新は：
 
 ## その結果
 
-[
+$$
 (2I + \nabla^T\nabla)L
 ======================
 
@@ -548,7 +548,7 @@ L更新は：
 
 * (J - U_2)
 * \nabla^T(G - U_3)
-  ]
+  $$
 
 コード：
 
@@ -566,23 +566,23 @@ rhs = (
 
 本来のラグランジュ関数：
 
-[
+$$
 y^T r + \frac{\rho}{2}|r|^2
-]
+$$
 
 を
 
-[
+$$
 \frac{\rho}{2}|r + U|^2
-]
+$$
 
 に変換しています（ただし定数項は無視）。
 
 つまり：
 
-[
+$$
 U = \frac{1}{\rho} y
-]
+$$
 
 ---
 
@@ -604,12 +604,12 @@ U = \frac{1}{\rho} y
 
 このコードが最適化しているのは：
 
-[
+$$
 \boxed{
 |L|_* + \lambda|S|*1 + \gamma TV*{3D}(L)
 \quad \text{s.t. } M=L+S
 }
-]
+$$
 
 を
 
